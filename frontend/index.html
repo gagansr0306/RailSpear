@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="RailSpear: Speed Evaluation and Analysis Application for locomotive journeys, Mysuru Division, South Western Railway.">
+<meta name="theme-color" content="#0b3c6d">
+<title>RailSpear | Speed Evaluation and Analysis Application</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%230b3c6d'/%3E%3Cpath d='M17 38 22 10M31 38 26 10' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M19 30h10M20 24h8M21 18h6' stroke='%23f59e0b' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="flagbar" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<div class="utility">
+  <div class="wrap utility-in">
+    <span>Mysuru Division &middot; South Western Railway </span>
+    <div class="a11y" role="group" aria-label="Accessibility options">
+      <button type="button" data-fs="-1" aria-label="Decrease text size">A&minus;</button>
+      <button type="button" data-fs="0" aria-label="Normal text size">A</button>
+      <button type="button" data-fs="1" aria-label="Increase text size">A+</button>
+      <label class="theme-label" for="theme">Theme</label>
+      <select id="theme">
+        <option value="system">Default (follows device)</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+        <option value="contrast">High contrast</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="wrap header-in">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="10"/><path d="M17 38 22 10M31 38 26 10" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M19 30h10M20 24h8M21 18h6" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+      <div>
+        <div class="brand-name">RailSpear</div>
+        <div class="brand-sub">Speed Evaluation and Analysis Application</div>
+      </div>
+    </div>
+    <div class="org">
+      <strong>South Western Railway</strong>
+      <span>Mysuru Division </span>
+    </div>
+  </div>
+  <nav class="mainnav" aria-label="Main">
+    <div class="wrap">
+      <a href="#home">Home</a>
+      <a href="#analyse">Analyse a journey</a>
+      <a href="#method">Methodology</a>
+      <a href="#about">About</a>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero" id="home">
+    <div class="wrap hero-in">
+      <div>
+        <p class="eyebrow">Locomotive journey analysis</p>
+        <h1>Evaluate how every locomotive trip was operated</h1>
+        <p class="lead">RailSpear studies recorded speed and location data from a locomotive journey and prepares a clear safety and performance report: speed-limit compliance, braking and acceleration behaviour, halts, and an overall trip score.</p>
+        <ul class="facts">
+          <li>Detects overspeed, harsh braking, sudden acceleration and prolonged idle</li>
+          <li>Plots the journey route and marks where each event occurred</li>
+          <li>Keeps a journey-wise record with a comparison dashboard</li>
+          <li>Produces a PDF report and an events export for records</li>
+        </ul>
+      </div>
+      <aside class="notice" role="note" aria-label="Scope of this system">
+        <strong>Scope of this system</strong>
+        <p>RailSpear is an analysis and reporting tool. It works only on recorded RTIS speed and GPS data, needs no additional hardware, and does not control the locomotive, brakes or traction.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="wrap block" id="analyse" aria-labelledby="analyse-h">
+    <h2 id="analyse-h">Analyse a journey</h2>
+    <div class="panel">
+      <div class="analyse-grid">
+        <div>
+          <h3 class="step"><span>1</span>Provide journey data</h3>
+          <p class="muted">Upload one or more CSV files with a time column and a speed column in km/h. Latitude and longitude columns are optional and enable the route map.</p>
+          <label class="drop" id="drop">
+            <input type="file" id="file" accept=".csv,text/csv" multiple>
+            <strong>Choose CSV file(s) or drop them here</strong>
+            <small>Required: speed &middot; Optional: time, latitude, longitude</small>
+          </label>
+          <div class="row">
+            <button class="btn" id="sample" type="button">Use sample trip</button>
+            <button class="btn ghost" id="demo" type="button">Add demo trips</button>
+            <button class="btn ghost" id="rerun" type="button">Re-run with settings</button>
+          </div>
+          <div class="msg" id="msg" role="status"></div>
+        </div>
+        <fieldset class="cfg">
+          <legend><span>2</span>Detection settings</legend>
+          <p class="muted">Set these to match the speed restriction and operating norms that apply to the section.</p>
+          <div class="cfg-grid">
+            <label>Speed limit (km/h)<input type="number" id="c-lim" value="100" min="10"></label>
+            <label>Harsh acceleration (km/h per s)<input type="number" id="c-acc" value="1" step="0.1" min="0.1"></label>
+            <label>Harsh braking (km/h per s)<input type="number" id="c-brk" value="1" step="0.1" min="0.1"></label>
+            <label>Prolonged idle (seconds)<input type="number" id="c-idle" value="120" min="10"></label>
+          </div>
+        </fieldset>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap block" id="report-area" aria-label="Journey report">
+    <div id="results" aria-live="polite">
+      <h2 class="sec-title">Journey report</h2>
+      <div class="glass card score">
+        <h3>Trip score</h3>
+        <div class="ring"><svg width="176" height="176" viewBox="0 0 176 176" aria-hidden="true"><circle cx="88" cy="88" r="74" fill="none" stroke="var(--edge)" stroke-width="12"/><circle id="arc" cx="88" cy="88" r="74" fill="none" stroke="var(--green)" stroke-width="12" stroke-linecap="round" stroke-dasharray="465" stroke-dashoffset="465"/></svg><b id="score">0</b></div>
+        <div class="verdict" id="verdict"></div>
+        <div class="sub" id="source"></div>
+        <div class="tools"><button class="btn" id="pdf" type="button">Download PDF report</button><button class="btn ghost" id="csvx" type="button">Export events CSV</button></div>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="glass card chart">
+        <h3>Speed profile</h3>
+        <div class="scroll"><svg id="chart" viewBox="0 0 900 300" width="100%" role="img" aria-label="Speed against time with detected events"></svg></div>
+        <div class="legend"><span><i style="background:var(--red)"></i>Overspeed</span><span><i style="background:var(--amber)"></i>Harsh acceleration</span><span><i style="background:var(--blue)"></i>Harsh braking</span><span><i style="background:var(--muted)"></i>Prolonged idle</span></div>
+      </div>
+      <div class="glass card map"><h3>Route map</h3><div class="scroll"><svg id="map" viewBox="0 0 900 320" role="img" aria-label="Route drawn from GPS points with event markers"></svg></div><div class="sub" id="mapnote"></div></div>
+      <div class="glass card events"><h3>Detected events</h3><div class="scroll"><table><caption class="sr">Events detected in this journey</caption><thead><tr><th scope="col">Event</th><th scope="col">At (min:sec)</th><th scope="col">Detail</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+      <div class="glass card recs"><h3>Recommendations</h3><ul id="recs"></ul></div>
+      <div class="glass card dash" id="dash"><h3>Journey dashboard</h3><div class="sub" id="dashsum"></div><div id="bars"></div><div class="scroll"><table style="min-width:640px"><caption class="sr">Comparison of saved journeys</caption><thead><tr><th scope="col">Journey</th><th scope="col">Score</th><th scope="col">Max km/h</th><th scope="col">Avg km/h</th><th scope="col">Distance km</th><th scope="col">Overspeed</th><th scope="col">Braking</th><th scope="col">Accel.</th><th scope="col">Idle</th><th scope="col"><span class="sr">Actions</span></th></tr></thead><tbody id="dashrows"></tbody></table></div><div class="tools"><button class="btn ghost" id="clear" type="button">Clear all trips</button></div></div>
+    </div>
+  </section>
+
+  <section class="wrap block" id="method" aria-labelledby="method-h">
+    <h2 id="method-h">Methodology</h2>
+    <div class="two">
+      <div class="panel">
+        <h3>How events are detected</h3>
+        <div class="scroll"><table>
+          <thead><tr><th scope="col">Event</th><th scope="col">Default rule</th></tr></thead>
+          <tbody>
+            <tr><td>Overspeed</td><td>Speed above the set limit (default 100 km/h)</td></tr>
+            <tr><td>Harsh acceleration</td><td>Speed rises faster than 1.0 km/h per second</td></tr>
+            <tr><td>Harsh braking</td><td>Speed falls faster than 1.0 km/h per second</td></tr>
+            <tr><td>Prolonged idle</td><td>Stationary (below 1 km/h) for 120 seconds or more</td></tr>
+          </tbody>
+        </table></div>
+        <p class="muted">All thresholds can be changed under Detection settings.</p>
+      </div>
+      <div class="panel">
+        <h3>How the trip score is calculated</h3>
+        <p class="muted">The score starts at 100 and reduces for each event found.</p>
+        <div class="scroll"><table>
+          <thead><tr><th scope="col">Event</th><th scope="col">Deduction</th></tr></thead>
+          <tbody>
+            <tr><td>Overspeed</td><td>5, plus 0.5 for each km/h above the limit at the peak</td></tr>
+            <tr><td>Harsh braking</td><td>4 per event</td></tr>
+            <tr><td>Harsh acceleration</td><td>3 per event</td></tr>
+            <tr><td>Prolonged idle</td><td>3 per event</td></tr>
+          </tbody>
+        </table></div>
+        <p class="muted">85 to 100: Smooth and compliant &middot; 65 to 84: Needs attention &middot; Below 65: Review required.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap block" id="about" aria-labelledby="about-h">
+    <h2 id="about-h">About this application</h2>
+    <div class="panel">
+      <p>RailSpear (Speed Evaluation and Analysis Application) was developed during the Summer Internship-I (21INT58) at the Mysuru Division, South Western Railway. It analyses recorded locomotive journey data so that officials can see how a locomotive was operated, where speed or braking issues occurred, and what can be improved for safer and smoother operation.</p>
+      <p><strong>Developed by:</strong> Gagan S R, Department of Computer Science &amp; Design, Mysore University School of Engineering (MUSE), Mysuru.</p>
+      <p><strong>Technology:</strong> HTML, CSS and JavaScript (interface); Python with Flask (server); pandas and NumPy (analysis); SQLite (storage).</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot-grid">
+    <div>
+      <h2>Content ownership</h2>
+      <p> Mysuru Division<br>South Western Railway</p>
+      <p>Nodal officer: [name and designation]</p>
+    </div>
+    <div>
+      <h2>Disclaimer</h2>
+      <p>This is a prototype application developed for academic and evaluation purposes. Results are produced from the data supplied and should be verified before any operational or disciplinary use.</p>
+    </div>
+    <div>
+      <h2>Site information</h2>
+      <p>Version 1.0<br>Last updated: 22 November 2026</p>
+      <p>Best viewed in the latest Chrome, Edge or Firefox.</p>
+    </div>
+  </div>
+</footer>
+
+<noscript><p class="msg" style="padding:1rem">This application needs JavaScript to be turned on.</p></noscript>
+<script src="js/app.js"></script>
+<script src="js/ui.js"></script>
+<script>
+(function () {
+  var root = document.documentElement;
+  var box = document.querySelector('.a11y');
+  if (!box) return;
+
+  function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  /* ---------- Theme ---------- */
+  var select = box.querySelector('select');
+
+  function themeFromOption(opt) {
+    var t = (opt.value + ' ' + opt.text).toLowerCase();
+    if (t.indexOf('contrast') > -1) return 'contrast';
+    if (t.indexOf('dark') > -1) return 'dark';
+    if (t.indexOf('light') > -1) return 'light';
+    return 'default';
+  }
+  function applyTheme(theme) {
+    if (theme === 'default') root.removeAttribute('data-theme');
+    else root.setAttribute('data-theme', theme);
+    store('rs-theme', theme);
+  }
+
+  if (select) {
+    var saved = load('rs-theme');
+    if (saved) {
+      for (var i = 0; i < select.options.length; i++) {
+        if (themeFromOption(select.options[i]) === saved) { select.selectedIndex = i; break; }
+      }
+    }
+    applyTheme(themeFromOption(select.options[select.selectedIndex]));
+    select.addEventListener('change', function () {
+      applyTheme(themeFromOption(select.options[select.selectedIndex]));
+    });
+  }
+
+  /* ---------- Font size ---------- */
+  var size = parseInt(load('rs-font') || '100', 10);
+  if (isNaN(size)) size = 100;
+
+  function applySize(s) {
+    size = Math.min(150, Math.max(80, s));
+    root.style.fontSize = size + '%';
+    store('rs-font', size);
+  }
+  applySize(size);
+
+  var buttons = box.querySelectorAll('button');
+  for (var j = 0; j < buttons.length; j++) {
+    (function (btn) {
+      var label = btn.textContent.trim();
+      btn.addEventListener('click', function () {
+        if (label.indexOf('+') > -1) applySize(size + 10);
+        else if (label.indexOf('-') > -1 || label.indexOf('−') > -1 || label.indexOf('–') > -1) applySize(size - 10);
+        else applySize(100);
+      });
+    })(buttons[j]);
+  }
+})();
+</script>
+<script>
+(function () {
+  var boxes = document.querySelectorAll('.cfg');
+  for (var i = 0; i < boxes.length; i++) {
+    (function (cfg, n) {
+      var legend = cfg.querySelector('legend');
+      if (!legend) return;
+
+      // Move everything except the heading into a collapsible body
+      var body = document.createElement('div');
+      body.className = 'cfg-body';
+      body.id = 'cfgBody' + n;
+      while (legend.nextSibling) { body.appendChild(legend.nextSibling); }
+      cfg.appendChild(body);
+
+      // Make the heading behave like a button
+      legend.setAttribute('role', 'button');
+      legend.setAttribute('tabindex', '0');
+      legend.setAttribute('aria-controls', body.id);
+
+      function setOpen(open) {
+        legend.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) body.removeAttribute('hidden');
+        else body.setAttribute('hidden', '');
+      }
+
+      setOpen(false); // starts closed; change to true to start open
+
+      legend.addEventListener('click', function () {
+        setOpen(legend.getAttribute('aria-expanded') !== 'true');
+      });
+      legend.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setOpen(legend.getAttribute('aria-expanded') !== 'true');
+        }
+      });
+    })(boxes[i], i);
+  }
+})();
+</script>
+</body>
+</html>
